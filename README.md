@@ -36,6 +36,18 @@ uv sync && uv run uvicorn --factory shomer.api:app
 ./scenarios/fire-alert.sh crashloop      # send the matching Alertmanager payload
 ```
 
+## Verify the image
+
+Images are published to `ghcr.io/rothko76/shomer`, tagged with the commit SHA, signed keyless
+with cosign and carrying a signed CycloneDX SBOM. To verify:
+
+```bash
+cosign verify ghcr.io/rothko76/shomer:<sha> \
+  --certificate-identity "https://github.com/rothko76/shomer/.github/workflows/app-ci.yml@refs/heads/master" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+Use `cosign verify-attestation --type cyclonedx` with the same flags for the SBOM.
+
 ## Roadmap — v1
 
 **M0 – Repo foundation**
@@ -50,12 +62,11 @@ uv sync && uv run uvicorn --factory shomer.api:app
 - [x] Unit tests with mocked LLM, k8s and Prometheus
 
 **M2 – CI**
-- [ ] `app-ci.yml`: lint, test, multi-stage non-root image, Trivy (fail on HIGH/CRITICAL), Syft SBOM attached, cosign keyless sign, push GHCR
-- [ ] Keyless signing via GitHub Actions OIDC (`id-token: write` on the signing job only); `cosign verify` with pinned certificate identity and issuer
-- [ ] `chart-ci.yml`, `platform-ci.yml` (lint/validate only)
-- [ ] Dependency scanning in app-ci (pip-audit or osv-scanner)
-- [ ] Dependabot with a cooldown for pip and GitHub Actions
-- [x] GitHub Actions pinned by commit SHA (already done in secrets-scan)
+- [x] `app-ci.yml`: lint, test, multi-stage non-root image, Trivy (fail on HIGH/CRITICAL), Syft SBOM attached, cosign keyless sign, push GHCR
+- [x] Keyless signing via GitHub Actions OIDC (`id-token: write` on the signing job only); `cosign verify` with pinned certificate identity and issuer
+- [x] Dependency scanning: Trivy scans OS and Python packages in the built image (no separate pip-audit/osv)
+- [x] Dependabot with a cooldown for uv, Docker and GitHub Actions
+- [x] GitHub Actions pinned by commit SHA
 
 **M3 – Platform on kind**
 - [x] Terraform `modules/kind-cluster` + `envs/kind` (single cluster, ingress port mappings)
@@ -63,6 +74,7 @@ uv sync && uv run uvicorn --factory shomer.api:app
 - [ ] Sealed Secrets controller; sealed OpenRouter key + Slack webhook
 - [ ] Helm chart `charts/shomer` (read-only RBAC, ServiceMonitor, NetworkPolicy, restricted Pod Security)
 - [ ] Agent deployed via ArgoCD, image tag bump flows CI → Git → ArgoCD sync
+- [ ] `chart-ci.yml`, `platform-ci.yml` (lint/validate only)
 
 **M4 – Observability + SLO**
 - [ ] kube-prometheus-stack via ArgoCD (Prometheus, Grafana, Alertmanager)
@@ -81,7 +93,7 @@ uv sync && uv run uvicorn --factory shomer.api:app
 Stretch: kind integration test inside the CI runner (otherwise first item in v1.1).
 
 **Later:** two-cluster split (management cluster for ArgoCD + agent, target cluster for
-workloads), EKS (with GitHub Actions OIDC → AWS IAM role instead of static keys, and IRSA/Pod Identity for the agent), Argo Rollouts canary, Loki/Tempo, MCP tool server, fix PRs, chaos + postmortem.
+workloads), EKS (with GitHub Actions OIDC → AWS IAM role instead of static keys, and IRSA/Pod Identity for the agent), Argo Rollouts canary, Loki/Tempo, MCP tool server, fix PRs, chaos + postmortem, Kyverno `verifyImages` (enforce cosign signatures at admission).
 Full list in the [brief](docs/PROJECT_BRIEF.md#later-iterations).
 
 ## Credits
