@@ -69,9 +69,25 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: docker push "$IMAGE"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-      - run: echo "IMAGE_REF=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE")" >> "$GITHUB_ENV"
-      - run: cosign sign --yes "$IMAGE_REF"
+
+      - id: digest
+        run: echo "ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE")" >> "$GITHUB_OUTPUT"
+      - run: cosign sign --yes "${{ steps.digest.outputs.ref }}"
       - run: |
-          cosign verify "$IMAGE_REF" \
+          cosign verify "${{ steps.digest.outputs.ref }}" \
             --certificate-identity "https://github.com/rothko76/shomer/.github/workflows/app-ci.yml@refs/heads/master" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ steps.digest.outputs.ref }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          syft-version: v1.57.2
+          upload-artifact: false
+
+      - run: cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "${{ steps.digest.outputs.ref }}"
+      - run: |
+          cosign verify-attestation "${{ steps.digest.outputs.ref }}" --type cyclonedx \
+            --certificate-identity "https://github.com/rothko76/shomer/.github/workflows/app-ci.yml@refs/heads/master" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            > /dev/null
