@@ -1,0 +1,5 @@
+configs:
+  params:
+    server.insecure: true # serve the UI over plain HTTP; fine on a local kind cluster
+dex:
+  enabled: false # no SSO on kind; log in with the admin account
