@@ -1,0 +1,9 @@
+image:
+  repository: ghcr.io/rothko76/shomer
+  digest: sha256:ab8a80434821dd4ad10b9f4aafaf98a3385769865f985a24a25460256c7fe572
+  pullPolicy: IfNotPresent
+
+env:
+  SHOMER_LOG_JSON: "true"
+  SHOMER_LOG_LEVEL: "INFO"
+  SHOMER_PROMETHEUS_URL: "http://prometheus-operated.monitoring.svc:9090"
