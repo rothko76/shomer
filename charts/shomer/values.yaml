@@ -7,3 +7,10 @@ env:
   SHOMER_LOG_JSON: "true"
   SHOMER_LOG_LEVEL: "INFO"
   SHOMER_PROMETHEUS_URL: "http://prometheus-operated.monitoring.svc:9090"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
