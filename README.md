@@ -93,7 +93,7 @@ Use `cosign verify-attestation --type cyclonedx` with the same flags for the SBO
 Stretch: kind integration test inside the CI runner (otherwise first item in v1.1).
 
 **Later:** two-cluster split (management cluster for ArgoCD + agent, target cluster for
-workloads), EKS (with GitHub Actions OIDC → AWS IAM role instead of static keys, and IRSA/Pod Identity for the agent), Argo Rollouts canary, Loki/Tempo, MCP tool server, fix PRs, chaos + postmortem, Kyverno `verifyImages` (enforce cosign signatures at admission).
+workloads), EKS (with GitHub Actions OIDC → AWS IAM role instead of static keys, and IRSA/Pod Identity for the agent; IAM Identity Center (SSO) for human access, no IAM users), Argo Rollouts canary, Loki/Tempo, MCP tool server, fix PRs, chaos + postmortem, Kyverno `verifyImages` (enforce cosign signatures at admission).
 Full list in the [brief](docs/PROJECT_BRIEF.md#later-iterations).
 
 ## Credits
