@@ -31,6 +31,16 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
 
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             httpGet:
               path: /healthz
@@ -43,3 +53,12 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 20
             failureThreshold: 3            
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault            
+      volumes:
+        - name: tmp
+          emptyDir: {}          
