@@ -81,13 +81,16 @@ Use `cosign verify-attestation --type cyclonedx` with the same flags for the SBO
 - [ ] One SLO (agent webhook availability or latency) via Sloth → multi-window burn-rate alerts
 - [ ] Alertmanager route: workload alerts → agent webhook. Grafana dashboard as code
 - [ ] Runbook for the SLO alert
+- [ ] Agent audit metrics on `/metrics`: tool calls by tool and outcome, LLM tokens and steps per investigation; a Grafana panel for them
 
 **M5 – End-to-end + PR reviewer**
 - [ ] Port one scenario (e.g. crashloop) → alert fires → agent posts diagnosis to Slack
 - [ ] `claude-review.yml` (claude-code-action@v1) with per-run, per-workflow and account guardrails from the brief
+- [ ] Agent threat model (`docs/threat-model.md`) for the SRE agent and the CI agents: inputs an attacker controls (alert labels, logs, PR content → prompt injection), credentials each agent holds, blast radius, mitigations
 
 **M6 – Publish**
 - [ ] README: architecture diagram, quickstart, design decisions, "what I'd do in production"
+- [ ] README "Autonomy boundaries" section: what the agents do on their own vs. what needs human approval (read-only diagnosis; fix PRs and merges are human-approved)
 - [ ] Archive ai-ops-agent with a pointer; make repo public; tag `v1.0.0`
 
 Stretch: kind integration test inside the CI runner (otherwise first item in v1.1).

@@ -52,6 +52,16 @@ Guardrails:
 - Account: dedicated Claude Console workspace with a monthly spend limit for CI keys.
 - Blast radius: PRs only, branch protection, no merge rights, no cloud credentials.
 
+## Safe, observable agents (the AI part of the story)
+The point is not "I use AI", it's "I can let agents work on infrastructure safely".
+This applies to both the runtime SRE agent and the CI agents.
+- Threat model: inputs an attacker can control (alert labels, log lines, PR text →
+  prompt injection), what credentials each agent holds, worst-case blast radius, mitigations.
+- Audit trail: every tool call logged as structured JSON and counted in Prometheus
+  (tool, outcome, steps and tokens per investigation), visible in Grafana.
+- Autonomy boundaries, written down: the agent diagnoses on its own; anything that changes
+  the cluster goes through a PR a human approves.
+
 ## Documentation deliverables
 - README: architecture diagram, quickstart, design decisions, "what I'd do in production",
   credit to the mentor group as the starting idea.
