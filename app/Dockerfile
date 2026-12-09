@@ -1,5 +1,5 @@
 #build
-FROM python:3.12.16-slim-trixie@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b AS builder
+FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
 
 WORKDIR /app
 COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
@@ -10,7 +10,7 @@ COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
 
 #runtime
-FROM python:3.12.16-slim-trixie@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b AS runtime
+FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime
 WORKDIR /app
 
 # TODO: remove once python:3.12-slim-trixie ships libzstd1 >= 1.5.7+dfsg-1+deb13u1 (CVE-2026-124851),
