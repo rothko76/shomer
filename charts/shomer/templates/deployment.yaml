@@ -30,6 +30,16 @@ spec:
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
+            - name: SHOMER_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: shomer-secrets
+                  key: SHOMER_LLM_API_KEY
+            - name: SHOMER_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: shomer-secrets
+                  key: SHOMER_WEBHOOK_TOKEN
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -52,13 +62,13 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 20
-            failureThreshold: 3            
+            failureThreshold: 3
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
         seccompProfile:
-          type: RuntimeDefault            
+          type: RuntimeDefault
       volumes:
         - name: tmp
-          emptyDir: {}          
+          emptyDir: {}
