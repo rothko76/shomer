@@ -48,6 +48,56 @@ cosign verify ghcr.io/rothko76/shomer:<sha> \
 ```
 Use `cosign verify-attestation --type cyclonedx` with the same flags for the SBOM.
 
+
+## How to add or change a secret
+
+Secrets are committed as an encrypted `SealedSecret` (`charts/shomer/templates/sealedsecret.yaml`); only the controller in the cluster can decrypt it. The public cert used for sealing is `platform/gitops/bootstrap/sealed-secrets.crt`. **Never commit plaintext — only the sealed file goes in Git.**
+
+### Add a new secret
+
+Seal just the new value into the existing file with `--merge-into` (the other entries are left untouched):
+
+```bash
+kubectl create secret generic shomer-secrets -n shomer \
+  --from-literal=<KEY>="<value>" \
+  --dry-run=client -o yaml \
+| kubeseal --cert platform/gitops/bootstrap/sealed-secrets.crt --format yaml \
+  --merge-into charts/shomer/templates/sealedsecret.yaml
+```
+
+Then wire it into the pod: add a `secretKeyRef` entry for `<KEY>` to `charts/shomer/templates/deployment.yaml`. The `key` in the `secretKeyRef` must match the entry name in the SealedSecret.
+
+### Rotate / full re-seal
+
+Rebuild the whole SealedSecret from all values (use this when rotating, or when you have every value to hand). Values are read from `app/.env`:
+
+```bash
+export SHOMER_LLM_API_KEY="$(sed -n 's/^SHOMER_LLM_API_KEY=//p' app/.env)"
+export SHOMER_WEBHOOK_TOKEN="$(sed -n 's/^SHOMER_WEBHOOK_TOKEN=//p' app/.env)"
+echo "${#SHOMER_LLM_API_KEY} ${#SHOMER_WEBHOOK_TOKEN}"   # lengths only, to sanity-check
+
+kubectl create secret generic shomer-secrets -n shomer \
+  --from-literal=SHOMER_LLM_API_KEY="$SHOMER_LLM_API_KEY" \
+  --from-literal=SHOMER_WEBHOOK_TOKEN="$SHOMER_WEBHOOK_TOKEN" \
+  --dry-run=client -o yaml \
+| kubeseal --cert platform/gitops/bootstrap/sealed-secrets.crt --format yaml \
+> charts/shomer/templates/sealedsecret.yaml
+
+unset SHOMER_LLM_API_KEY SHOMER_WEBHOOK_TOKEN
+```
+
+### Remove a secret
+
+Delete its entry from the SealedSecret **and** its `secretKeyRef` from the chart. Nothing needs re-sealing (`--merge-into` only adds, so a stale entry would otherwise linger).
+
+### Rotation gotcha
+
+Changing a value updates the Kubernetes Secret, but the running pod reads env vars only at container start, and a SealedSecret change doesn't alter the pod template, so no rollout is triggered. Restart to pick up the new value:
+
+```bash
+kubectl rollout restart deploy/shomer -n shomer
+```
+
 ## Roadmap — v1
 
 **M0 – Repo foundation**
