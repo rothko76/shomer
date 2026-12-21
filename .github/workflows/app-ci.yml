@@ -2,9 +2,12 @@ name: app-ci
 on:
   push:
     branches: [master]
+    paths:
+      - "app/**"
   pull_request:
 permissions:
   contents: read
+
 jobs:
   test:
     name: lint & test
