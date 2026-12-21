@@ -14,3 +14,5 @@ resources:
     memory: 128Mi
   limits:
     memory: 256Mi
+
+# baseline test: does a chart-only change publish an image? (remove after)
