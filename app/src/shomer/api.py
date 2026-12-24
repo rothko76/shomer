@@ -99,3 +99,5 @@ def create_app(settings: Settings | None = None, service: AlertService | None = 
 def app() -> FastAPI:
     """Factory for `uvicorn --factory shomer.api:app`."""
     return create_app()
+
+# A comment change to test the auto-bump job
