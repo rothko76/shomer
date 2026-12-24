@@ -46,8 +46,6 @@ jobs:
     name: publish
     runs-on: ubuntu-latest
     needs: test
-    outputs:
-      ref: ${{ steps.digest.outputs.ref }}
     permissions:
       contents: read
       packages: write
@@ -96,28 +94,3 @@ jobs:
             --certificate-identity "https://github.com/rothko76/shomer/.github/workflows/app-ci.yml@refs/heads/master" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             > /dev/null
-
-  bump:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    name: bump image digest
-    runs-on: ubuntu-latest
-    needs: publish
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: write new digest into the chart and commit
-        env:
-          REF: ${{ needs.publish.outputs.ref }}
-        run: |
-          digest="${REF##*@}"                 # ghcr.io/...@sha256:xxx  ->  sha256:xxx
-          sed -i -E "s#^(  digest: ).*#\1${digest}#" charts/shomer/values.yaml
-          if git diff --quiet -- charts/shomer/values.yaml; then
-            echo "digest unchanged, nothing to commit"
-            exit 0
-          fi
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add charts/shomer/values.yaml
-          git commit -m "chore(deploy): bump shomer image to ${GITHUB_SHA}"
-          git push origin HEAD:master
