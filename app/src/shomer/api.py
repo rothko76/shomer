@@ -100,4 +100,4 @@ def app() -> FastAPI:
     """Factory for `uvicorn --factory shomer.api:app`."""
     return create_app()
 
-# A comment change to test the auto-bump job
+# trigger bump 2026-12-25T01:38:53Z
