@@ -50,6 +50,8 @@ jobs:
       contents: read
       packages: write
       id-token: write
+    outputs:
+      ref: ${{ steps.digest.outputs.ref }}
     env:
       IMAGE: ghcr.io/rothko76/shomer:${{ github.sha }}
     steps:
@@ -94,3 +96,46 @@ jobs:
             --certificate-identity "https://github.com/rothko76/shomer/.github/workflows/app-ci.yml@refs/heads/master" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             > /dev/null
+
+  bump:
+    name: bump chart digest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    needs: publish
+    permissions:
+      contents: read # GITHUB_TOKEN stays read-only; the App token does all writing
+    steps:
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.SHOMER_BOT_APP_ID }}
+          private-key: ${{ secrets.SHOMER_BOT_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Bump digest and open PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REF: ${{ needs.publish.outputs.ref }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          digest="${REF##*@}"
+          sed -i -E "s#^(  digest: ).*#\1${digest}#" charts/shomer/values.yaml
+          if git diff --quiet; then
+            echo "Digest already current; nothing to bump."
+            exit 0
+          fi
+          uid="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git config user.name  "${APP_SLUG}[bot]"
+          git config user.email "${uid}+${APP_SLUG}[bot]@users.noreply.github.com"
+          branch="bump/digest-${GITHUB_SHA::7}"
+          git switch -c "$branch"
+          git commit -am "chore(deploy): bump image digest to ${digest}"
+          git push -u origin "$branch"
+          gh pr create --base master --head "$branch" \
+            --title "chore(deploy): bump image digest" \
+            --body "Automated digest bump from ${GITHUB_SHA}. Deploys via Argo CD on merge."
+          gh pr merge "$branch" --auto --squash --delete-branch
