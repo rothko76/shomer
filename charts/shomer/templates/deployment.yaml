@@ -20,8 +20,8 @@ spec:
       serviceAccountName: {{ .Release.Name }}
       containers:
         - name: shomer
-          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }"
+          imagePullPolicy: {{ .Values.image.pullPolicy }
           ports:
             - name: http
               containerPort: 8000
