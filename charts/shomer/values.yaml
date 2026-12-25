@@ -14,3 +14,4 @@ resources:
     memory: 128Mi
   limits:
     memory: 256Mi
+# chart-ci master-trigger test 2026-12-25T17:50:22Z
