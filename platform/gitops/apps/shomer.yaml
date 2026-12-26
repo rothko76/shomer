@@ -4,7 +4,7 @@ metadata:
   name: shomer
   namespace: argocd
   annotations:
-    notifications.argoproj.io/subscribe.on-deployed.telegram: "1656427978"
+    notifications.argoproj.io/subscribe.on-deployed.telegram: "-4814542962"
 spec:
   project: default
   source:

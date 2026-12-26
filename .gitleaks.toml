@@ -3,4 +3,7 @@ useDefault = true
 
 [[allowlists]]
 description = "Sealed Secrets: encryptedData is ciphertext by design"
-paths = [ '''charts/shomer/templates/sealedsecret\.yaml''' ]
+paths = [ 
+    '''charts/shomer/templates/sealedsecret\.yaml''',
+    '''platform/gitops/bootstrap/argocd-notifications-sealedsecret\.yaml''',
+    ]
