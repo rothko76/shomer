@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: shomer
   namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.on-deployed.telegram: "1656427978"
 spec:
   project: default
   source:
