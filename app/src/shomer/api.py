@@ -101,3 +101,4 @@ def app() -> FastAPI:
     return create_app()
 
 # trigger bump 2026-12-25T01:38:53Z
+# e2e telegram notify test 2026-12-27T01:28:04Z
