@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/rothko76/shomer
-  digest: sha256:7906aeaced989ce5c833043b8ea23b2fdf339cceed135993463f231e7607eb1b
+  digest: sha256:3f84bdfae718cb9f129315ebd2eae9ef6f1566823e4dd1f329daacb3f2cda1bb
   pullPolicy: IfNotPresent
 
 env:
